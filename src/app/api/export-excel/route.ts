@@ -135,8 +135,6 @@ export async function POST(request: NextRequest) {
       ['Valor Consumo Intermediária (R$)',        'ValorConsumoIntermediaria'],
       ['Demanda Contratada Ponta (kW)',           'DemandaContratadaPonta'],
       ['Demanda Contratada Fora Ponta (kW)',      'DemandaContratadaForaPonta'],
-      ['Demanda Faturada Ponta (kW)',             'DemandaFaturadaPonta'],
-      ['Demanda Faturada Fora Ponta (kW)',        'DemandaFaturadaForaPonta'],
       ['Demanda Todos os Períodos (kW)',          '__empty__'],
       ['Demanda Medida Ponta (kW)',               'DemandaMedidaPonta'],
       ['Valor Demanda Medida Ponta (R$)',         'ValorDemandaPonta'],

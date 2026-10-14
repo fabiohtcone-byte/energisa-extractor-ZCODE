@@ -45,8 +45,6 @@ export interface EnergisaInvoiceData {
   DemandaContratadaForaPonta: string;
   DemandaMedidaPonta: string;
   DemandaMedidaForaPonta: string;
-  DemandaFaturadaPonta: string;
-  DemandaFaturadaForaPonta: string;
   UltrapassagemPonta: string;
   UltrapassagemForaPonta: string;
   DemandaNaoConsumidaPonta: string;
@@ -102,8 +100,6 @@ export const FIELD_LABELS: Record<keyof EnergisaInvoiceData, string> = {
   DemandaContratadaForaPonta: 'Demanda Contratada Fora Ponta (kW)',
   DemandaMedidaPonta: 'Demanda Medida Ponta (kW)',
   DemandaMedidaForaPonta: 'Demanda Medida Fora Ponta (kW)',
-  DemandaFaturadaPonta: 'Demanda Faturada Ponta (kW)',
-  DemandaFaturadaForaPonta: 'Demanda Faturada Fora Ponta (kW)',
   UltrapassagemPonta: 'Ultrapassagem Ponta (kW)',
   UltrapassagemForaPonta: 'Ultrapassagem Fora Ponta (kW)',
   DemandaNaoConsumidaPonta: 'Demanda Potência Não Consumida - Ponta (kW)',
@@ -142,7 +138,6 @@ export const FIELD_CATEGORIES: { category: string; fields: (keyof EnergisaInvoic
   { category: 'Consumo (kWh)', fields: ['ConsumoPonta', 'ConsumoIntermediaria', 'ConsumoForaPonta', 'ConsumoTotal', 'ConsumoGrupoB_kWh'] },
   { category: 'Demanda Contratada (kW)', fields: ['DemandaContratada', 'DemandaContratadaPonta', 'DemandaContratadaForaPonta'] },
   { category: 'Demanda Medida (kW)', fields: ['DemandaMedidaPonta', 'DemandaMedidaForaPonta'] },
-  { category: 'Demanda Faturada (kW)', fields: ['DemandaFaturadaPonta', 'DemandaFaturadaForaPonta'] },
   { category: 'Ultrapassagem (kW)', fields: ['UltrapassagemPonta', 'UltrapassagemForaPonta'] },
   { category: 'Demanda Não Consumida (kW)', fields: ['DemandaNaoConsumidaPonta', 'DemandaNaoConsumidaForaPonta'] },
   { category: 'Reativa Excedente (kWh)', fields: ['ReativaExcedentePonta', 'ReativaExcedenteForaPonta', 'EnergiaReativaTotal'] },
