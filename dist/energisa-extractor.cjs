@@ -893,8 +893,6 @@ function extractEnergisaData(rawText, tableExtraction) {
   let DemandaContratadaForaPonta = EMPTY;
   let DemandaMedidaPonta = EMPTY;
   let DemandaMedidaForaPonta = EMPTY;
-  let DemandaFaturadaPonta = EMPTY;
-  let DemandaFaturadaForaPonta = EMPTY;
   let ValorDemandaPonta = EMPTY;
   let ValorDemandaForaPonta = EMPTY;
   if (isSplitTariff) {
@@ -1080,15 +1078,11 @@ function extractEnergisaData(rawText, tableExtraction) {
     }
     DemandaMedidaPonta = findQtyNearLine(lines, /Demanda\s+Medida.*Ponta(?!.*Fora)/i);
     DemandaMedidaForaPonta = findQtyNearLine(lines, /Demanda\s+Medida.*Fora\s*Ponta/i);
-    DemandaFaturadaPonta = findQtyNearLine(lines, /Demanda\s+Fatur[ae]da.*Ponta(?!.*Fora)/i) || DemandaMedidaPonta;
-    DemandaFaturadaForaPonta = findQtyNearLine(lines, /Demanda\s+Fatur[ae]da.*Fora\s*Ponta/i) || DemandaMedidaForaPonta;
-    ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+(?:Medida|Fatur[ae]da).*Ponta(?!.*Fora)/i);
-    ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+(?:Medida|Fatur[ae]da).*Fora\s*Ponta/i);
+    ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Ponta(?!.*Fora)/i);
+    ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Fora\s*Ponta/i);
     if (isVerde) {
       if (DemandaMedidaForaPonta && !DemandaMedidaPonta) DemandaMedidaPonta = DemandaMedidaForaPonta;
       else if (DemandaMedidaPonta && !DemandaMedidaForaPonta) DemandaMedidaForaPonta = DemandaMedidaPonta;
-      if (DemandaFaturadaForaPonta && !DemandaFaturadaPonta) DemandaFaturadaPonta = DemandaFaturadaForaPonta;
-      else if (DemandaFaturadaPonta && !DemandaFaturadaForaPonta) DemandaFaturadaForaPonta = DemandaFaturadaPonta;
       if (ValorDemandaForaPonta && !ValorDemandaPonta) ValorDemandaPonta = ValorDemandaForaPonta;
       else if (ValorDemandaPonta && !ValorDemandaForaPonta) ValorDemandaForaPonta = ValorDemandaPonta;
     }
@@ -1463,8 +1457,6 @@ function extractEnergisaData(rawText, tableExtraction) {
     DemandaContratadaForaPonta,
     DemandaMedidaPonta,
     DemandaMedidaForaPonta,
-    DemandaFaturadaPonta,
-    DemandaFaturadaForaPonta,
     UltrapassagemPonta,
     UltrapassagemForaPonta,
     DemandaNaoConsumidaPonta,
@@ -1639,8 +1631,6 @@ var FIELD_LABELS = {
   DemandaContratadaForaPonta: "Demanda Contratada Fora Ponta (kW)",
   DemandaMedidaPonta: "Demanda Medida Ponta (kW)",
   DemandaMedidaForaPonta: "Demanda Medida Fora Ponta (kW)",
-  DemandaFaturadaPonta: "Demanda Faturada Ponta (kW)",
-  DemandaFaturadaForaPonta: "Demanda Faturada Fora Ponta (kW)",
   UltrapassagemPonta: "Ultrapassagem Ponta (kW)",
   UltrapassagemForaPonta: "Ultrapassagem Fora Ponta (kW)",
   DemandaNaoConsumidaPonta: "Demanda Pot\xEAncia N\xE3o Consumida - Ponta (kW)",
@@ -1678,7 +1668,6 @@ var FIELD_CATEGORIES = [
   { category: "Consumo (kWh)", fields: ["ConsumoPonta", "ConsumoIntermediaria", "ConsumoForaPonta", "ConsumoTotal", "ConsumoGrupoB_kWh"] },
   { category: "Demanda Contratada (kW)", fields: ["DemandaContratada", "DemandaContratadaPonta", "DemandaContratadaForaPonta"] },
   { category: "Demanda Medida (kW)", fields: ["DemandaMedidaPonta", "DemandaMedidaForaPonta"] },
-  { category: "Demanda Faturada (kW)", fields: ["DemandaFaturadaPonta", "DemandaFaturadaForaPonta"] },
   { category: "Ultrapassagem (kW)", fields: ["UltrapassagemPonta", "UltrapassagemForaPonta"] },
   { category: "Demanda N\xE3o Consumida (kW)", fields: ["DemandaNaoConsumidaPonta", "DemandaNaoConsumidaForaPonta"] },
   { category: "Reativa Excedente (kWh)", fields: ["ReativaExcedentePonta", "ReativaExcedenteForaPonta", "EnergiaReativaTotal"] },
