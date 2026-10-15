@@ -83,11 +83,12 @@ function extractEnergisaData(rawText, tableExtraction) {
   const flat = lines.join(" ");
   const Concessionaria = (() => {
     const u = flat.toUpperCase();
-    const isEnergyInvoice = /DANF3E|ENERGIA\s*EL[eÉ]TRICA|DISTR\.\s*DE\s*ENERGIA/i.test(u);
+    const isEnergyInvoice = /DANF3E|NF3E|ENERGIA\s*EL[eÉ]TRICA|DISTR\.\s*DE\s*ENERGIA/i.test(u);
     if (isEnergyInvoice) {
       if (/ELEKTRO/i.test(u)) return "ELEKTRO";
       if (/NEOENERGIA/i.test(u)) return "NEOENERGIA";
       if (/ENERGISA/i.test(u)) return "ENERGISA";
+      if (/SANESUL/i.test(u)) return "ELEKTRO";
     }
     if (/SANESUL/i.test(u)) return "SANESUL";
     if (/ELEKTRO/i.test(u)) return "ELEKTRO";
@@ -967,8 +968,8 @@ function extractEnergisaData(rawText, tableExtraction) {
         if (!DemandaContratadaForaPonta) DemandaContratadaForaPonta = val;
       }
     }
-    const isVerde2 = /VERDE/i.test(ModalidadeTarifaria);
-    if (isVerde2) {
+    const isVerde = /VERDE/i.test(ModalidadeTarifaria);
+    if (isVerde) {
       if (DemandaContratadaForaPonta && !DemandaContratadaPonta) {
         DemandaContratadaPonta = DemandaContratadaForaPonta;
       } else if (DemandaContratadaPonta && !DemandaContratadaForaPonta) {
@@ -1080,7 +1081,7 @@ function extractEnergisaData(rawText, tableExtraction) {
     DemandaMedidaForaPonta = findQtyNearLine(lines, /Demanda\s+Medida.*Fora\s*Ponta/i);
     ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Ponta(?!.*Fora)/i);
     ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Fora\s*Ponta/i);
-    if (isVerde2) {
+    if (isVerde) {
       if (DemandaMedidaForaPonta && !DemandaMedidaPonta) DemandaMedidaPonta = DemandaMedidaForaPonta;
       else if (DemandaMedidaPonta && !DemandaMedidaForaPonta) DemandaMedidaForaPonta = DemandaMedidaPonta;
       if (ValorDemandaForaPonta && !ValorDemandaPonta) ValorDemandaPonta = ValorDemandaForaPonta;
@@ -1433,7 +1434,8 @@ function extractEnergisaData(rawText, tableExtraction) {
       if (vp + vf > 0) ConsumoGrupoB_Valor = formatBR(vp + vf);
     }
   }
-  if (Concessionaria === "ELEKTRO" && isVerde) {
+  const _isVerdeForFilter = /VERDE/i.test(ModalidadeTarifaria);
+  if (Concessionaria === "ELEKTRO" && _isVerdeForFilter) {
     DemandaContratadaPonta = EMPTY;
     DemandaContratadaForaPonta = EMPTY;
   } else {

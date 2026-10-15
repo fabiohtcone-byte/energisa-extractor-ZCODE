@@ -154,14 +154,17 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
   // Priority: detect the ISSUING concessionária (not the customer).
   // For electricity invoices (DANF3E / CONTA DE ENERGIA), ENERGISA/ELEKTRO is the issuer.
   // For water/sewage invoices, SANESUL is the issuer.
+  // IMPORTANT: SANESUL + NF3e (energy invoice) = ELEKTRO (energy subsidiary)
   const Concessionaria = (() => {
     const u = flat.toUpperCase();
-    const isEnergyInvoice = /DANF3E|ENERGIA\s*EL[eÉ]TRICA|DISTR\.\s*DE\s*ENERGIA/i.test(u);
+    const isEnergyInvoice = /DANF3E|NF3E|ENERGIA\s*EL[eÉ]TRICA|DISTR\.\s*DE\s*ENERGIA/i.test(u);
     if (isEnergyInvoice) {
       // For energy invoices, the issuing utility is ENERGISA/ELEKTRO/NEOENERGIA
       if (/ELEKTRO/i.test(u)) return 'ELEKTRO';
       if (/NEOENERGIA/i.test(u)) return 'NEOENERGIA';
       if (/ENERGISA/i.test(u)) return 'ENERGISA';
+      // SANESUL on an NF3e energy invoice is actually ELEKTRO
+      if (/SANESUL/i.test(u)) return 'ELEKTRO';
     }
     // For non-energy invoices or when no energy indicator found
     if (/SANESUL/i.test(u)) return 'SANESUL';
@@ -1924,7 +1927,8 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
 
   // "Demanda Todos os Períodos (kW)" only applies to ELEKTRO + VERDE
   // For ELEKTRO VERDE there is no Ponta/Fora Ponta — only "Todos os Períodos"
-  if (Concessionaria === 'ELEKTRO' && isVerde) {
+  const _isVerdeForFilter = /VERDE/i.test(ModalidadeTarifaria);
+  if (Concessionaria === 'ELEKTRO' && _isVerdeForFilter) {
     // Clear Ponta/ForaPonta — they don't exist for this tariff
     DemandaContratadaPonta = EMPTY;
     DemandaContratadaForaPonta = EMPTY;
