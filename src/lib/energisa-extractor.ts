@@ -1922,6 +1922,11 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
     }
   }
 
+  // "Demanda Todos os Períodos (kW)" only applies to ELEKTRO + VERDE
+  if (Concessionaria !== 'ELEKTRO' || !isVerde) {
+    DemandaContratada = EMPTY;
+  }
+
   return {
     UC: cleanUC, Cidade, Endereco, Tipo, Mercado, Concessionaria,
     MesReferencia, AnoLeitura, Vencimento, NotaFiscal,

@@ -967,8 +967,8 @@ function extractEnergisaData(rawText, tableExtraction) {
         if (!DemandaContratadaForaPonta) DemandaContratadaForaPonta = val;
       }
     }
-    const isVerde = /VERDE/i.test(ModalidadeTarifaria);
-    if (isVerde) {
+    const isVerde2 = /VERDE/i.test(ModalidadeTarifaria);
+    if (isVerde2) {
       if (DemandaContratadaForaPonta && !DemandaContratadaPonta) {
         DemandaContratadaPonta = DemandaContratadaForaPonta;
       } else if (DemandaContratadaPonta && !DemandaContratadaForaPonta) {
@@ -1080,7 +1080,7 @@ function extractEnergisaData(rawText, tableExtraction) {
     DemandaMedidaForaPonta = findQtyNearLine(lines, /Demanda\s+Medida.*Fora\s*Ponta/i);
     ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Ponta(?!.*Fora)/i);
     ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Fora\s*Ponta/i);
-    if (isVerde) {
+    if (isVerde2) {
       if (DemandaMedidaForaPonta && !DemandaMedidaPonta) DemandaMedidaPonta = DemandaMedidaForaPonta;
       else if (DemandaMedidaPonta && !DemandaMedidaForaPonta) DemandaMedidaForaPonta = DemandaMedidaPonta;
       if (ValorDemandaForaPonta && !ValorDemandaPonta) ValorDemandaPonta = ValorDemandaForaPonta;
@@ -1432,6 +1432,9 @@ function extractEnergisaData(rawText, tableExtraction) {
       const vf = ValorConsumoForaPonta ? parseBR(ValorConsumoForaPonta) : 0;
       if (vp + vf > 0) ConsumoGrupoB_Valor = formatBR(vp + vf);
     }
+  }
+  if (Concessionaria !== "ELEKTRO" || !isVerde) {
+    DemandaContratada = EMPTY;
   }
   return {
     UC: cleanUC,
