@@ -1923,7 +1923,13 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
   }
 
   // "Demanda Todos os Períodos (kW)" only applies to ELEKTRO + VERDE
-  if (Concessionaria !== 'ELEKTRO' || !isVerde) {
+  // For ELEKTRO VERDE there is no Ponta/Fora Ponta — only "Todos os Períodos"
+  if (Concessionaria === 'ELEKTRO' && isVerde) {
+    // Clear Ponta/ForaPonta — they don't exist for this tariff
+    DemandaContratadaPonta = EMPTY;
+    DemandaContratadaForaPonta = EMPTY;
+  } else {
+    // For all other concessionárias/modalidades, "Todos os Períodos" doesn't apply
     DemandaContratada = EMPTY;
   }
 

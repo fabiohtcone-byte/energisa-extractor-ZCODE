@@ -1433,7 +1433,10 @@ function extractEnergisaData(rawText, tableExtraction) {
       if (vp + vf > 0) ConsumoGrupoB_Valor = formatBR(vp + vf);
     }
   }
-  if (Concessionaria !== "ELEKTRO" || !isVerde) {
+  if (Concessionaria === "ELEKTRO" && isVerde) {
+    DemandaContratadaPonta = EMPTY;
+    DemandaContratadaForaPonta = EMPTY;
+  } else {
     DemandaContratada = EMPTY;
   }
   return {
