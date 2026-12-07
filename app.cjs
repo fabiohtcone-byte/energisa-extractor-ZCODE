@@ -284,7 +284,7 @@ const srv = http.createServer(async (req, res) => {
         ['Valor Consumo Intermediária (R$)',        'ValorConsumoIntermediaria'],
         ['Demanda Contratada Ponta (kW)',           'DemandaContratadaPonta'],
         ['Demanda Contratada Fora Ponta (kW)',      'DemandaContratadaForaPonta'],
-        ['Demanda Todos os Períodos (kW)',          'DemandaContratada'],
+        ['Demanda Todos os Períodos (kW)',          'DemandaTodosOsPeriodos'],
         ['Demanda Medida Ponta (kW)',               'DemandaMedidaPonta'],
         ['Valor Demanda Medida Ponta (R$)',         'ValorDemandaPonta'],
         ['Demanda Medida Fora Ponta (kW)',          'DemandaMedidaForaPonta'],
