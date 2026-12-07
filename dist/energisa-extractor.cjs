@@ -1205,8 +1205,8 @@ function extractEnergisaData(rawText, tableExtraction) {
         i += Math.max(0, nRows - 1);
       }
     }
-    ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+(?:Medida|Fatur[ae]da).*Ponta(?!.*Fora)/i);
-    ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+(?:Medida|Fatur[ae]da).*Fora\s*Ponta/i);
+    ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Ponta(?!.*Fora)/i);
+    ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Fora\s*Ponta/i);
     if (isVerde) {
       if (DemandaMedidaForaPonta && !DemandaMedidaPonta) DemandaMedidaPonta = DemandaMedidaForaPonta;
       else if (DemandaMedidaPonta && !DemandaMedidaForaPonta) DemandaMedidaForaPonta = DemandaMedidaPonta;
@@ -1672,6 +1672,13 @@ function extractEnergisaData(rawText, tableExtraction) {
       const vf = ValorConsumoForaPonta ? parseBR(ValorConsumoForaPonta) : 0;
       if (vp + vf > 0) ConsumoGrupoB_Valor = formatBR(vp + vf);
     }
+  }
+  const _isVerdeForFilter = /VERDE/i.test(ModalidadeTarifaria);
+  if (Concessionaria === "ELEKTRO" && _isVerdeForFilter) {
+    DemandaContratadaPonta = EMPTY;
+    DemandaContratadaForaPonta = EMPTY;
+  } else {
+    DemandaTodosOsPeriodos = EMPTY;
   }
   return {
     UC: cleanUC,
