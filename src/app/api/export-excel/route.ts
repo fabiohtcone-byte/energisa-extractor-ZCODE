@@ -114,6 +114,8 @@ export async function POST(request: NextRequest) {
     const cols: [string, string][] = [
       ['Arquivo PDF',                             '_fileName'],
       ['UC',                                      'UC'],
+      ['UC Antiga (ENEXA)',                       'UCAntiga'],
+      ['UC Nova (ENEXA)',                         'UCNova'],
       ['Gerência',                                '__empty__'],
       ['LOCINS',                                  '__empty__'],
       ['Cidade',                                  'Cidade'],

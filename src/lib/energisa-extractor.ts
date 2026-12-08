@@ -1,3 +1,5 @@
+import { getUCAntigaEnexa, getUCNovaEnexa } from './uc-enexa';
+
 export interface TableItem {
   label: string;
   unidade: string;
@@ -20,6 +22,8 @@ export interface TableExtraction {
 
 export interface EnergisaInvoiceData {
   UC: string;
+  UCAntiga: string;
+  UCNova: string;
   Cidade: string;
   Endereco: string;
   Tipo: string;
@@ -2199,8 +2203,14 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
     DemandaTodosOsPeriodos = EMPTY;
   }
 
+  // ===== ENEXA relation: UC Nova <-> UC Antiga (ELEKTRO) =====
+  // If the invoice UC is a NEW UC, fill "UC Antiga (ENEXA)";
+  // if it is an OLD UC, fill "UC Nova (ENEXA)". Empty when the UC is not in the relation.
+  const UCAntiga = getUCAntigaEnexa(cleanUC);
+  const UCNova = getUCNovaEnexa(cleanUC);
+
   return {
-    UC: cleanUC, Cidade, Endereco, Tipo, Mercado, Concessionaria,
+    UC: cleanUC, UCAntiga, UCNova, Cidade, Endereco, Tipo, Mercado, Concessionaria,
     MesReferencia, AnoLeitura, Vencimento, NotaFiscal,
     ModalidadeTarifaria, Subgrupo,
     ConsumoPonta, ConsumoIntermediaria, ConsumoForaPonta, ConsumoTotal, ConsumoGrupoB_kWh, ConsumoGrupoB_Valor,
@@ -2367,6 +2377,8 @@ function findTributoValue(lines: string[], flat: string, labelPattern: RegExp): 
 
 export const FIELD_LABELS: Record<keyof EnergisaInvoiceData, string> = {
   UC: 'UC (Unidade Consumidora)',
+  UCAntiga: 'UC Antiga (ENEXA)',
+  UCNova: 'UC Nova (ENEXA)',
   Cidade: 'Cidade',
   Endereco: 'ENDEREÇO',
   Tipo: 'Tipo',
@@ -2422,7 +2434,7 @@ export const FIELD_LABELS: Record<keyof EnergisaInvoiceData, string> = {
 };
 
 export const FIELD_CATEGORIES: { category: string; fields: (keyof EnergisaInvoiceData)[] }[] = [
-  { category: 'Identificação', fields: ['UC', 'Cidade', 'Endereco', 'Tipo', 'Mercado', 'Concessionaria'] },
+  { category: 'Identificação', fields: ['UC', 'UCAntiga', 'UCNova', 'Cidade', 'Endereco', 'Tipo', 'Mercado', 'Concessionaria'] },
   { category: 'Datas e Documentos', fields: ['MesReferencia', 'AnoLeitura', 'Vencimento', 'NotaFiscal'] },
   { category: 'Tarifa', fields: ['ModalidadeTarifaria', 'Subgrupo'] },
   { category: 'Consumo (kWh)', fields: ['ConsumoPonta', 'ConsumoIntermediaria', 'ConsumoForaPonta', 'ConsumoTotal', 'ConsumoGrupoB_kWh'] },

@@ -23,6 +23,8 @@ export interface TableExtraction {
 
 export interface EnergisaInvoiceData {
   UC: string;
+  UCAntiga: string;
+  UCNova: string;
   Cidade: string;
   Endereco: string;
   Tipo: string;
@@ -79,6 +81,8 @@ export interface EnergisaInvoiceData {
 
 export const FIELD_LABELS: Record<keyof EnergisaInvoiceData, string> = {
   UC: 'UC (Unidade Consumidora)',
+  UCAntiga: 'UC Antiga (ENEXA)',
+  UCNova: 'UC Nova (ENEXA)',
   Cidade: 'Cidade',
   Endereco: 'ENDEREÇO',
   Tipo: 'Tipo',
@@ -134,7 +138,7 @@ export const FIELD_LABELS: Record<keyof EnergisaInvoiceData, string> = {
 };
 
 export const FIELD_CATEGORIES: { category: string; fields: (keyof EnergisaInvoiceData)[] }[] = [
-  { category: 'Identificação', fields: ['UC', 'Cidade', 'Endereco', 'Tipo', 'Mercado', 'Concessionaria'] },
+  { category: 'Identificação', fields: ['UC', 'UCAntiga', 'UCNova', 'Cidade', 'Endereco', 'Tipo', 'Mercado', 'Concessionaria'] },
   { category: 'Datas e Documentos', fields: ['MesReferencia', 'AnoLeitura', 'Vencimento', 'NotaFiscal'] },
   { category: 'Tarifa', fields: ['ModalidadeTarifaria', 'Subgrupo'] },
   { category: 'Consumo (kWh)', fields: ['ConsumoPonta', 'ConsumoIntermediaria', 'ConsumoForaPonta', 'ConsumoTotal', 'ConsumoGrupoB_kWh'] },

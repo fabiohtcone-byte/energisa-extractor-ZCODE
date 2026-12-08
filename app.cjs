@@ -263,6 +263,8 @@ const srv = http.createServer(async (req, res) => {
       const cols = [
         ['Arquivo PDF',                             '_fileName'],
         ['UC',                                      'UC'],
+        ['UC Antiga (ENEXA)',                       'UCAntiga'],
+        ['UC Nova (ENEXA)',                         'UCNova'],
         ['Gerência',                                null],
         ['LOCINS',                                  null],
         ['Cidade',                                  'Cidade'],
