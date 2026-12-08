@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { FIELD_LABELS, FIELD_CATEGORIES, type EnergisaInvoiceData } from '@/lib/energisa-fields';
 import { NetworkImport } from '@/components/network-import';
+import { UcValorCard, type UcValorFileResult } from '@/components/uc-valor-card';
+import { ComparacaoCard } from '@/components/comparacao-card';
 import {
   Upload,
   FileText,
@@ -24,6 +26,7 @@ import {
   DollarSign,
   MapPin,
   Tag,
+  TrendingUp,
   Shield,
   ArrowUpRight,
   Sparkles,
@@ -40,6 +43,7 @@ import {
   Plus,
   X,
   Table2,
+  GitCompareArrows,
 } from 'lucide-react';
 
 interface FileProgress {
@@ -83,6 +87,7 @@ const CAT_CFG: Record<string, { icon: React.ReactNode; accent: string; soft: str
   'Energia Injetada GDI oUC':        { icon: <Sun className="h-3.5 w-3.5" />,        accent: 'text-lime-700',    soft: 'bg-lime-50',    ring: 'ring-lime-200' },
   'Energia Injetada GDI mUC':        { icon: <Sun className="h-3.5 w-3.5" />,        accent: 'text-lime-700',    soft: 'bg-lime-50',    ring: 'ring-lime-200' },
   'Geração Distribuída':             { icon: <Sparkles className="h-3.5 w-3.5" />,   accent: 'text-green-700',   soft: 'bg-green-50',   ring: 'ring-green-200' },
+  'Indicadores de Continuidade':     { icon: <AlertCircle className="h-3.5 w-3.5" />, accent: 'text-fuchsia-700', soft: 'bg-fuchsia-50', ring: 'ring-fuchsia-200' },
   'Total':                           { icon: <DollarSign className="h-3.5 w-3.5" />,  accent: 'text-slate-800',   soft: 'bg-slate-100',  ring: 'ring-slate-300' },
 };
 const FALLBACK_CFG = { icon: <Tag className="h-3.5 w-3.5" />, accent: 'text-slate-700', soft: 'bg-slate-50', ring: 'ring-slate-200' };
@@ -101,6 +106,7 @@ function shortenLabel(label: string): string {
     .replace(/^Reativa Excedente /, '')
     .replace(/^Energia Reativa Total/, 'Total')
     .replace(/^Saldo Acumulado GD/, 'Saldo GD')
+    .replace(/^(DIC|FIC|DMIC) - Apurado.*$/, '$1')
     .replace(/\s*\(kWh\)\s*/, '')
     .replace(/\s*\(kW\)\s*/, '')
     .replace(/\s*\(R\$\)\s*/, '')
@@ -115,7 +121,9 @@ export default function Home() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   [isDragging]; // used in className
-  const [activeTab, setActiveTab] = useState<'upload' | 'network' | 'results'>('upload');
+  const [activeTab, setActiveTab] = useState<'upload' | 'network' | 'uc-valor' | 'compare' | 'results'>('upload');
+  const [ucValorResults, setUcValorResults] = useState<UcValorFileResult[]>([]);
+  const ucValorCount = ucValorResults.reduce((acc, r) => acc + r.items.length, 0);
   const [debugMode, setDebugMode] = useState(false);
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [fileProgress, setFileProgress] = useState<FileProgress[]>([]);
@@ -309,6 +317,30 @@ export default function Home() {
               Rede
             </button>
             <button
+              onClick={() => setActiveTab('uc-valor')}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                activeTab === 'uc-valor'
+                  ? 'bg-white text-emerald-700 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              UC e Valor {ucValorCount > 0 && <span className="ml-1 text-emerald-600">({ucValorCount})</span>}
+            </button>
+            <button
+              onClick={() => setActiveTab('compare')}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all inline-flex items-center gap-1 ${
+                activeTab === 'compare'
+                  ? 'bg-white text-indigo-700 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              <GitCompareArrows className="h-3 w-3" />
+              Comparar
+              {results.length > 0 && ucValorCount > 0 && (
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+              )}
+            </button>
+            <button
               onClick={() => results.length > 0 && setActiveTab('results')}
               disabled={results.length === 0}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
@@ -323,6 +355,15 @@ export default function Home() {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            {results.length > 0 && ucValorCount > 0 && activeTab !== 'compare' && (
+              <button
+                onClick={() => setActiveTab('compare')}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-600 border border-indigo-200 hover:bg-indigo-100 transition-all"
+              >
+                <GitCompareArrows className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Comparar</span>
+              </button>
+            )}
             {results.length > 0 && (
               <button
                 onClick={exportToExcel}
@@ -341,6 +382,26 @@ export default function Home() {
 
         {/* ══════════ NETWORK TAB ══════════ */}
         {activeTab === 'network' && <NetworkImport onDone={mergeResults} />}
+
+        {/* ══════════ UC E VALOR TAB (INDEPENDENTE) ══════════ */}
+        {activeTab === 'uc-valor' && (
+          <UcValorCard
+            fileResults={ucValorResults}
+            onChangeFileResults={setUcValorResults}
+            canCompare={results.length > 0}
+            onCompare={() => setActiveTab('compare')}
+          />
+        )}
+
+        {/* ══════════ COMPARAÇÃO TAB ══════════ */}
+        {activeTab === 'compare' && (
+          <ComparacaoCard
+            mainResults={results}
+            ucValorResults={ucValorResults}
+            onGoToUpload={() => setActiveTab('upload')}
+            onGoToUcValor={() => setActiveTab('uc-valor')}
+          />
+        )}
 
         {/* ══════════ UPLOAD TAB ══════════ */}
         {activeTab === 'upload' && (
@@ -516,6 +577,12 @@ export default function Home() {
                 </div>
               ))}
             </div>
+
+            {/* Independent Card: UC and Valor a Pagar */}
+            <UcValorCard
+              fileResults={ucValorResults}
+              onChangeFileResults={setUcValorResults}
+            />
 
             {/* Existing results quick bar */}
             {results.length > 0 && (

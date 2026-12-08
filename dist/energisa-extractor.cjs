@@ -26,174 +26,99 @@ __export(energisa_extractor_exports, {
 });
 module.exports = __toCommonJS(energisa_extractor_exports);
 
-// src/lib/uc-enexa.ts
-var UC_NOVA_PARA_ANTIGA = {
-  "8686104505": "913618",
-  "8731204582": "914924",
-  "69050604591": "6956602",
-  "69088704556": "6957790",
-  "90506404500": "9093109",
-  "121027304590": "12154059",
-  "121622404554": "12216186",
-  "121697104507": "12216224",
-  "131641604547": "13213253",
-  "152229004502": "15295109",
-  "161736304508": "16238524",
-  "161794304583": "16238540",
-  "181658004571": "18245110",
-  "181665704532": "18243096",
-  "181679704538": "18245064",
-  "181687404576": "18242952",
-  "181689004578": "18245056",
-  "181689204559": "18245102",
-  "181689304544": "18245145",
-  "181701804526": "18241611",
-  "181708704503": "18245080",
-  "181726904577": "18243088",
-  "181778104578": "18245137",
-  "181795804507": "18240038",
-  "181800704513": "18256830",
-  "181818904527": "18256805",
-  "181829004568": "18256775",
-  "181843204507": "18256821",
-  "181843304590": "18256791",
-  "181851904547": "18256767",
-  "181875104597": "18256813",
-  "181938104504": "18258948",
-  "181938204502": "18258964",
-  "181968604586": "18258972",
-  "225668104519": "31383580",
-  "230238204504": "31874142",
-  "250555304589": "34070656",
-  "251208704592": "34143416",
-  "270462504512": "36228974",
-  "281313904539": "37385704",
-  "281346204560": "37389220",
-  "289185404560": "38227711",
-  "296841404577": "39038513",
-  "297355704587": "39092674",
-  "306485604548": "40054799",
-  "306485904514": "40054829",
-  "306486304553": "40054861",
-  "306487304535": "40054969",
-  "306487704500": "40055000",
-  "306489004522": "40055132",
-  "306498904538": "40056180",
-  "309109104501": "40328554",
-  "315347704536": "40967344",
-  "317925104572": "41231490",
-  "321060404573": "41554175",
-  "324421304598": "41899040",
-  "324479304503": "41904974",
-  "324480104564": "41905059",
-  "327058904532": "42169526",
-  "328122804557": "42278937",
-  "328742604502": "42342473",
-  "332850004548": "42763630",
-  "342271904555": "43729584",
-  "342889604599": "43793045",
-  "354356304599": "44997205",
-  "372525204509": "46896678",
-  "373101604502": "46957464",
-  "378290204549": "47690909",
-  "379421404584": "47824611",
-  "380532204577": "47943920",
-  "181810504500": "18256759",
-  "316499304514": "41085337"
-};
-var UC_ANTIGA_PARA_NOVA = {
-  "913618": "8686104505",
-  "914924": "8731204582",
-  "6956602": "69050604591",
-  "6957790": "69088704556",
-  "9093109": "90506404500",
-  "12154059": "121027304590",
-  "12216186": "121622404554",
-  "12216224": "121697104507",
-  "13213253": "131641604547",
-  "15295109": "152229004502",
-  "16238524": "161736304508",
-  "16238540": "161794304583",
-  "18245110": "181658004571",
-  "18243096": "181665704532",
-  "18245064": "181679704538",
-  "18242952": "181687404576",
-  "18245056": "181689004578",
-  "18245102": "181689204559",
-  "18245145": "181689304544",
-  "18241611": "181701804526",
-  "18245080": "181708704503",
-  "18243088": "181726904577",
-  "18245137": "181778104578",
-  "18240038": "181795804507",
-  "18256830": "181800704513",
-  "18256805": "181818904527",
-  "18256775": "181829004568",
-  "18256821": "181843204507",
-  "18256791": "181843304590",
-  "18256767": "181851904547",
-  "18256813": "181875104597",
-  "18258948": "181938104504",
-  "18258964": "181938204502",
-  "18258972": "181968604586",
-  "31383580": "225668104519",
-  "31874142": "230238204504",
-  "34070656": "250555304589",
-  "34143416": "251208704592",
-  "36228974": "270462504512",
-  "37385704": "281313904539",
-  "37389220": "281346204560",
-  "38227711": "289185404560",
-  "39038513": "296841404577",
-  "39092674": "297355704587",
-  "40054799": "306485604548",
-  "40054829": "306485904514",
-  "40054861": "306486304553",
-  "40054969": "306487304535",
-  "40055000": "306487704500",
-  "40055132": "306489004522",
-  "40056180": "306498904538",
-  "40328554": "309109104501",
-  "40967344": "315347704536",
-  "41231490": "317925104572",
-  "41554175": "321060404573",
-  "41899040": "324421304598",
-  "41904974": "324479304503",
-  "41905059": "324480104564",
-  "42169526": "327058904532",
-  "42278937": "328122804557",
-  "42342473": "328742604502",
-  "42763630": "332850004548",
-  "43729584": "342271904555",
-  "43793045": "342889604599",
-  "44997205": "354356304599",
-  "46896678": "372525204509",
-  "46957464": "373101604502",
-  "47690909": "378290204549",
-  "47824611": "379421404584",
-  "47943920": "380532204577",
-  "18256759": "181810504500",
-  "41085337": "316499304514"
-};
-function normalizaUC(uc) {
-  const digits = String(uc || "").replace(/\D/g, "");
+// src/lib/uc-mapping.ts
+var UC_MAPPING_LIST = [
+  { ucNova: "8686104505", ucAntiga: "913618" },
+  { ucNova: "8731204582", ucAntiga: "914924" },
+  { ucNova: "69050604591", ucAntiga: "6956602" },
+  { ucNova: "69088704556", ucAntiga: "6957790" },
+  { ucNova: "90506404500", ucAntiga: "9093109" },
+  { ucNova: "121027304590", ucAntiga: "12154059" },
+  { ucNova: "121622404554", ucAntiga: "12216186" },
+  { ucNova: "121697104507", ucAntiga: "12216224" },
+  { ucNova: "131641604547", ucAntiga: "13213253" },
+  { ucNova: "152229004502", ucAntiga: "15295109" },
+  { ucNova: "161736304508", ucAntiga: "16238524" },
+  { ucNova: "161794304583", ucAntiga: "16238540" },
+  { ucNova: "181658004571", ucAntiga: "18245110" },
+  { ucNova: "181665704532", ucAntiga: "18243096" },
+  { ucNova: "181679704538", ucAntiga: "18245064" },
+  { ucNova: "181687404576", ucAntiga: "18242952" },
+  { ucNova: "181689004578", ucAntiga: "18245056" },
+  { ucNova: "181689204559", ucAntiga: "18245102" },
+  { ucNova: "181689304544", ucAntiga: "18245145" },
+  { ucNova: "181701804526", ucAntiga: "18241611" },
+  { ucNova: "181708704503", ucAntiga: "18245080" },
+  { ucNova: "181726904577", ucAntiga: "18243088" },
+  { ucNova: "181778104578", ucAntiga: "18245137" },
+  { ucNova: "181795804507", ucAntiga: "18240038" },
+  { ucNova: "181800704513", ucAntiga: "18256830" },
+  { ucNova: "181818904527", ucAntiga: "18256805" },
+  { ucNova: "181829004568", ucAntiga: "18256775" },
+  { ucNova: "181843204507", ucAntiga: "18256821" },
+  { ucNova: "181843304590", ucAntiga: "18256791" },
+  { ucNova: "181851904547", ucAntiga: "18256767" },
+  { ucNova: "181875104597", ucAntiga: "18256813" },
+  { ucNova: "181938104504", ucAntiga: "18258948" },
+  { ucNova: "181938204502", ucAntiga: "18258964" },
+  { ucNova: "181968604586", ucAntiga: "18258972" },
+  { ucNova: "225668104519", ucAntiga: "31383580" },
+  { ucNova: "230238204504", ucAntiga: "31874142" },
+  { ucNova: "250555304589", ucAntiga: "34070656" },
+  { ucNova: "251208704592", ucAntiga: "34143416" },
+  { ucNova: "270462504512", ucAntiga: "36228974" },
+  { ucNova: "281313904539", ucAntiga: "37385704" },
+  { ucNova: "281346204560", ucAntiga: "37389220" },
+  { ucNova: "289185404560", ucAntiga: "38227711" },
+  { ucNova: "296841404577", ucAntiga: "39038513" },
+  { ucNova: "297355704587", ucAntiga: "39092674" },
+  { ucNova: "306485604548", ucAntiga: "40054799" },
+  { ucNova: "306485904514", ucAntiga: "40054829" },
+  { ucNova: "306486304553", ucAntiga: "40054861" },
+  { ucNova: "306487304535", ucAntiga: "40054969" },
+  { ucNova: "306487704500", ucAntiga: "40055000" },
+  { ucNova: "306489004522", ucAntiga: "40055132" },
+  { ucNova: "306498904538", ucAntiga: "40056180" },
+  { ucNova: "309109104501", ucAntiga: "40328554" },
+  { ucNova: "315347704536", ucAntiga: "40967344" },
+  { ucNova: "317925104572", ucAntiga: "41231490" },
+  { ucNova: "321060404573", ucAntiga: "41554175" },
+  { ucNova: "324421304598", ucAntiga: "41899040" },
+  { ucNova: "324479304503", ucAntiga: "41904974" },
+  { ucNova: "324480104564", ucAntiga: "41905059" },
+  { ucNova: "327058904532", ucAntiga: "42169526" },
+  { ucNova: "328122804557", ucAntiga: "42278937" },
+  { ucNova: "328742604502", ucAntiga: "42342473" },
+  { ucNova: "332850004548", ucAntiga: "42763630" },
+  { ucNova: "342271904555", ucAntiga: "43729584" },
+  { ucNova: "342889604599", ucAntiga: "43793045" },
+  { ucNova: "354356304599", ucAntiga: "44997205" },
+  { ucNova: "372525204509", ucAntiga: "46896678" },
+  { ucNova: "373101604502", ucAntiga: "46957464" },
+  { ucNova: "378290204549", ucAntiga: "47690909" },
+  { ucNova: "379421404584", ucAntiga: "47824611" },
+  { ucNova: "380532204577", ucAntiga: "47943920" },
+  { ucNova: "181810504500", ucAntiga: "18256759" },
+  { ucNova: "316499304514", ucAntiga: "41085337" }
+];
+function normalizeUcDigits(uc) {
+  const digits = (uc || "").replace(/\D/g, "");
   return digits.replace(/^0+/, "") || digits;
 }
-var NOVA_IDX = {};
-for (const k of Object.keys(UC_NOVA_PARA_ANTIGA)) NOVA_IDX[normalizaUC(k)] = k;
-var ANTIGA_IDX = {};
-for (const k of Object.keys(UC_ANTIGA_PARA_NOVA)) ANTIGA_IDX[normalizaUC(k)] = k;
-function getUCAntigaEnexa(uc) {
-  const n = normalizaUC(uc);
-  if (!n) return "";
-  const orig = NOVA_IDX[n];
-  return orig ? UC_NOVA_PARA_ANTIGA[orig] : "";
+var ANTIGA_TO_NOVA = /* @__PURE__ */ new Map();
+var NOVA_TO_ANTIGA = /* @__PURE__ */ new Map();
+for (const entry of UC_MAPPING_LIST) {
+  ANTIGA_TO_NOVA.set(normalizeUcDigits(entry.ucAntiga), entry);
+  NOVA_TO_ANTIGA.set(normalizeUcDigits(entry.ucNova), entry);
 }
-function getUCNovaEnexa(uc) {
-  const n = normalizaUC(uc);
-  if (!n) return "";
-  const orig = ANTIGA_IDX[n];
-  return orig ? UC_ANTIGA_PARA_NOVA[orig] : "";
+function mapUcIfAntiga(uc) {
+  const key = normalizeUcDigits(uc);
+  if (!key) return { uc: uc || "", ucAntiga: "", mapped: false };
+  const hit = ANTIGA_TO_NOVA.get(key);
+  if (hit) {
+    return { uc: hit.ucNova, ucAntiga: hit.ucAntiga, mapped: true };
+  }
+  return { uc: uc || "", ucAntiga: "", mapped: false };
 }
 
 // src/lib/energisa-extractor.ts
@@ -1377,9 +1302,9 @@ function extractEnergisaData(rawText, tableExtraction) {
         i += Math.max(0, nRows - 1);
       }
     }
-    ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Ponta(?!.*Fora)/i);
-    ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Fora\s*Ponta/i);
-    if (isVerde) {
+    ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+(?:Medida|Fatur[ae]da).*Ponta(?!.*Fora)/i);
+    ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+(?:Medida|Fatur[ae]da).*Fora\s*Ponta/i);
+    if (isElektroVerde) {
       if (DemandaMedidaForaPonta && !DemandaMedidaPonta) DemandaMedidaPonta = DemandaMedidaForaPonta;
       else if (DemandaMedidaPonta && !DemandaMedidaForaPonta) DemandaMedidaForaPonta = DemandaMedidaPonta;
       if (ValorDemandaForaPonta && !ValorDemandaPonta) ValorDemandaPonta = ValorDemandaForaPonta;
@@ -1696,6 +1621,12 @@ function extractEnergisaData(rawText, tableExtraction) {
       }
     }
     if (cipFromTable) CIP = cipFromTable;
+    if (!DemandaMedidaPonta && tableExtraction?.demandaMedidaPonta) {
+      DemandaMedidaPonta = tableExtraction.demandaMedidaPonta;
+    }
+    if (!DemandaMedidaForaPonta && tableExtraction?.demandaMedidaForaPonta) {
+      DemandaMedidaForaPonta = tableExtraction.demandaMedidaForaPonta;
+    }
     if (tbl_oUC_Qtd) EnergiaAtvInjetadaGDIoUC_Qtd = tbl_oUC_Qtd;
     if (tbl_oUC_Valor) EnergiaAtvInjetadaGDIoUC_Valor = tbl_oUC_Valor;
     if (tbl_mUC_Qtd) EnergiaAtvInjetadaGDImUC_Qtd = tbl_mUC_Qtd;
@@ -1814,6 +1745,32 @@ function extractEnergisaData(rawText, tableExtraction) {
       }
     }
   }
+  if (!DemandaMedidaPonta && isSplitTariff) {
+    if (ConsumoForaPonta && ConsumoPonta) {
+      for (let i = 0; i < lines.length - 2; i++) {
+        if (lines[i] === ConsumoForaPonta && /^\d[\d.]*,\d{2}$/.test(lines[i + 1]) && lines[i + 2].startsWith(ConsumoPonta)) {
+          if (parseBR(lines[i + 1]) > 0) {
+            DemandaMedidaPonta = lines[i + 1];
+            break;
+          }
+        }
+      }
+    }
+    if (!DemandaMedidaPonta && ConsumoPonta) {
+      const esc = ConsumoPonta.replace(/\./g, "\\.");
+      const re = new RegExp("^" + esc + "(\\d{1,3}(?:\\.\\d{3})*,\\d{2})$");
+      for (let i = 12; i < lines.length; i++) {
+        const m = lines[i].match(re);
+        if (m && m[1] !== ConsumoPonta) {
+          const hasMonthHeader = lines.slice(Math.max(0, i - 15), i).some((l) => /^(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)\/\d{2}$/i.test(l));
+          if (hasMonthHeader && parseBR(m[1]) > 0) {
+            DemandaMedidaPonta = m[1];
+            break;
+          }
+        }
+      }
+    }
+  }
   if (ConsumoPonta || ConsumoForaPonta || ConsumoIntermediaria) {
     const p = ConsumoPonta ? parseBR(ConsumoPonta) : 0;
     const f = ConsumoForaPonta ? parseBR(ConsumoForaPonta) : 0;
@@ -1845,19 +1802,10 @@ function extractEnergisaData(rawText, tableExtraction) {
       if (vp + vf > 0) ConsumoGrupoB_Valor = formatBR(vp + vf);
     }
   }
-  const _isVerdeForFilter = /VERDE/i.test(ModalidadeTarifaria);
-  if (Concessionaria === "ELEKTRO" && _isVerdeForFilter) {
-    DemandaContratadaPonta = EMPTY;
-    DemandaContratadaForaPonta = EMPTY;
-  } else {
-    DemandaTodosOsPeriodos = EMPTY;
-  }
-  const UCAntiga = getUCAntigaEnexa(cleanUC);
-  const UCNova = getUCNovaEnexa(cleanUC);
+  const mappedUc = mapUcIfAntiga(cleanUC);
   return {
-    UC: cleanUC,
-    UCAntiga,
-    UCNova,
+    UC: mappedUc.uc,
+    UCAntiga: mappedUc.ucAntiga,
     Cidade,
     Endereco,
     Tipo,
@@ -1909,6 +1857,9 @@ function extractEnergisaData(rawText, tableExtraction) {
     EnergiaAtvInjetadaGDImUC_Qtd,
     EnergiaAtvInjetadaGDImUC_Valor,
     SaldoAcumuladoGD,
+    DIC: tableExtraction?.dic || EMPTY,
+    FIC: tableExtraction?.fic || EMPTY,
+    DMIC: tableExtraction?.dmic || EMPTY,
     ValorTotal
   };
 }
@@ -2033,8 +1984,7 @@ function findTributoValue(lines, flat, labelPattern) {
 }
 var FIELD_LABELS = {
   UC: "UC (Unidade Consumidora)",
-  UCAntiga: "UC Antiga (ENEXA)",
-  UCNova: "UC Nova (ENEXA)",
+  UCAntiga: "UC Antiga",
   Cidade: "Cidade",
   Endereco: "ENDERE\xC7O",
   Tipo: "Tipo",
@@ -2086,10 +2036,13 @@ var FIELD_LABELS = {
   EnergiaAtvInjetadaGDImUC_Qtd: "Energia Atv Injetada GDI mUC (kWh)",
   EnergiaAtvInjetadaGDImUC_Valor: "Energia Atv Injetada GDI mUC (R$)",
   SaldoAcumuladoGD: "Saldo Acumulado GD (kWh)",
+  DIC: "DIC - Apurado (h)",
+  FIC: "FIC - Apurado",
+  DMIC: "DMIC - Apurado (h)",
   ValorTotal: "Valor Total (R$)"
 };
 var FIELD_CATEGORIES = [
-  { category: "Identifica\xE7\xE3o", fields: ["UC", "UCAntiga", "UCNova", "Cidade", "Endereco", "Tipo", "Mercado", "Concessionaria"] },
+  { category: "Identifica\xE7\xE3o", fields: ["UC", "UCAntiga", "Cidade", "Endereco", "Tipo", "Mercado", "Concessionaria"] },
   { category: "Datas e Documentos", fields: ["MesReferencia", "AnoLeitura", "Vencimento", "NotaFiscal"] },
   { category: "Tarifa", fields: ["ModalidadeTarifaria", "Subgrupo"] },
   { category: "Consumo (kWh)", fields: ["ConsumoPonta", "ConsumoIntermediaria", "ConsumoForaPonta", "ConsumoTotal", "ConsumoGrupoB_kWh"] },
@@ -2107,6 +2060,7 @@ var FIELD_CATEGORIES = [
   { category: "Energia Injetada GDI oUC", fields: ["EnergiaAtvInjetadaGDIoUC_Qtd", "EnergiaAtvInjetadaGDIoUC_Valor"] },
   { category: "Energia Injetada GDI mUC", fields: ["EnergiaAtvInjetadaGDImUC_Qtd", "EnergiaAtvInjetadaGDImUC_Valor"] },
   { category: "Gera\xE7\xE3o Distribu\xEDda", fields: ["SaldoAcumuladoGD"] },
+  { category: "Indicadores de Continuidade", fields: ["DIC", "FIC", "DMIC"] },
   { category: "Total", fields: ["ValorTotal"] }
 ];
 // Annotate the CommonJS export names for ESM import in node:

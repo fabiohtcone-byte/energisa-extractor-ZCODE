@@ -19,6 +19,11 @@ export interface TableExtraction {
   pisTotal: string;
   cofinsTotal: string;
   icmsTotal: string;
+  demandaMedidaPonta?: string;
+  demandaMedidaForaPonta?: string;
+  dic?: string;
+  fic?: string;
+  dmic?: string;
 }
 
 export interface ExtractedInvoice {
@@ -44,7 +49,7 @@ export class ExtractionError extends Error {
 async function loadCJS<T>(path: string): Promise<T> {
   const mod = await import('node:module');
   const nodeRequire = (mod as any).createRequire(import.meta.url);
-  return new Function('req', 'cwd', 'return req(cwd + "' + path + '")')(nodeRequire, process.cwd());
+  return new Function('req', 'cwd', 'const p = req.resolve(cwd + "' + path + '"); delete req.cache[p]; return req(p);')(nodeRequire, process.cwd());
 }
 
 export async function extractInvoiceFromBuffer(buffer: Buffer): Promise<ExtractedInvoice> {
@@ -74,7 +79,7 @@ export async function extractInvoiceFromBuffer(buffer: Buffer): Promise<Extracte
       tableModule.extractTableFromPDF(buffer),
       new Promise<never>((_, rej) => setTimeout(() => rej(new Error('table extraction timeout')), 15000)),
     ]);
-    if (result?.items?.length && result.items.length > 0) tableExtraction = result;
+    if (result) tableExtraction = result;
   } catch (e) {
     console.log('Table extraction skipped:', (e as Error).message);
   }

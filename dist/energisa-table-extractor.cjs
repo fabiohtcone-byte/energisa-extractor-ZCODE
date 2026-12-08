@@ -21028,9 +21028,6 @@ async function extractTableFromPDF(pdfBuffer) {
         y: Math.round(item.transform[5])
       });
     }
-    const headerItem = allItems.find((i) => /^Itens da Fatura$/i.test(i.str));
-    if (!headerItem) continue;
-    const tableTopY = headerItem.y;
     allItems.sort((a, b) => b.y - a.y || a.x - b.x);
     const rows = [];
     let currentRow = [];
@@ -21045,6 +21042,37 @@ async function extractTableFromPDF(pdfBuffer) {
       }
     }
     if (currentRow.length > 0) rows.push(currentRow);
+    for (const r of rows) {
+      const kwItem = r.find((x) => /^KW$/i.test(x.str) && x.x >= 170 && x.x <= 200);
+      if (!kwItem) continue;
+      const postoItem = r.find((x) => /^(Ponta|FPonta|Fora\s*Ponta)$/i.test(x.str) && x.x > kwItem.x && x.x <= 240);
+      if (!postoItem) continue;
+      const rightNums = r.filter((x) => x.x > postoItem.x && /^[\d.]+,\d{1,2}$/.test(x.str)).sort((a, b) => a.x - b.x);
+      if (rightNums.length >= 2) {
+        const medido = rightNums[rightNums.length - 2].str;
+        const numVal = parseFloat(medido.replace(/\./g, "").replace(",", "."));
+        if (numVal > 0) {
+          if (/^Ponta$/i.test(postoItem.str)) {
+            if (!result.demandaMedidaPonta) result.demandaMedidaPonta = medido;
+          } else {
+            if (!result.demandaMedidaForaPonta) result.demandaMedidaForaPonta = medido;
+          }
+        }
+      }
+    }
+    for (const r of rows) {
+      const lblItem = r.find((x) => /^(DIC|FIC|DMIC)$/i.test(x.str) && x.x < 80);
+      if (!lblItem) continue;
+      const nums = r.filter((x) => x.x > lblItem.x && x.x < lblItem.x + 110 && /^\d[\d.]*,\d{1,2}$/.test(x.str)).sort((a, b) => a.x - b.x);
+      if (nums.length < 2) continue;
+      const apurado = nums[1].str;
+      const key = lblItem.str.toLowerCase();
+      if (!result[key]) result[key] = apurado;
+    }
+    if (result.items.length > 0) continue;
+    const headerItem = allItems.find((i) => /^Itens da Fatura$/i.test(i.str));
+    if (!headerItem) continue;
+    const tableTopY = headerItem.y;
     let headerRowIndex = -1;
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
@@ -21172,10 +21200,10 @@ async function extractTableFromPDF(pdfBuffer) {
         }
       }
     }
-    if (result.items.length > 0) break;
   }
   pdf.destroy();
-  return result.items.length > 0 ? result : null;
+  const hasExtra = !!(result.dic || result.fic || result.dmic || result.demandaMedidaPonta || result.demandaMedidaForaPonta);
+  return result.items.length > 0 || hasExtra ? result : null;
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

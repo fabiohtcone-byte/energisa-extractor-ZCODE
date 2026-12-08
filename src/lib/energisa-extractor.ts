@@ -1,4 +1,4 @@
-import { getUCAntigaEnexa, getUCNovaEnexa } from './uc-enexa';
+import { mapUcIfAntiga } from './uc-mapping';
 
 export interface TableItem {
   label: string;
@@ -18,12 +18,16 @@ export interface TableExtraction {
   pisTotal: string;
   cofinsTotal: string;
   icmsTotal: string;
+  demandaMedidaPonta?: string;
+  demandaMedidaForaPonta?: string;
+  dic?: string;
+  fic?: string;
+  dmic?: string;
 }
 
 export interface EnergisaInvoiceData {
   UC: string;
   UCAntiga: string;
-  UCNova: string;
   Cidade: string;
   Endereco: string;
   Tipo: string;
@@ -75,6 +79,9 @@ export interface EnergisaInvoiceData {
   EnergiaAtvInjetadaGDImUC_Qtd: string;
   EnergiaAtvInjetadaGDImUC_Valor: string;
   SaldoAcumuladoGD: string;
+  DIC: string;
+  FIC: string;
+  DMIC: string;
   ValorTotal: string;
 }
 
@@ -159,7 +166,6 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
   // Priority: detect the ISSUING concessionária (not the customer).
   // For electricity invoices (DANF3E / CONTA DE ENERGIA), ENERGISA/ELEKTRO is the issuer.
   // For water/sewage invoices, SANESUL is the issuer.
-  // IMPORTANT: SANESUL + NF3e (energy invoice) = ELEKTRO (energy subsidiary)
   const Concessionaria = (() => {
     const u = flat.toUpperCase();
     if (/02\.328\.280|ELEKTRO|NEOENERGIA/i.test(u)) return 'ELEKTRO';
@@ -1570,11 +1576,11 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
       }
     }
 
-    ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Ponta(?!.*Fora)/i);
-    ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+Medida.*Fora\s*Ponta/i);
+    ValorDemandaPonta = findRValueNearLine(lines, flat, /Demanda\s+(?:Medida|Fatur[ae]da).*Ponta(?!.*Fora)/i);
+    ValorDemandaForaPonta = findRValueNearLine(lines, flat, /Demanda\s+(?:Medida|Fatur[ae]da).*Fora\s*Ponta/i);
 
-    // For VERDE tariff, DemandaMedida is also the same for all periods
-    if (isVerde) {
+    // For Elektro VERDE tariff (single TP demand row), DemandaMedida is the same for all periods
+    if (isElektroVerde) {
       if (DemandaMedidaForaPonta && !DemandaMedidaPonta) DemandaMedidaPonta = DemandaMedidaForaPonta;
       else if (DemandaMedidaPonta && !DemandaMedidaForaPonta) DemandaMedidaForaPonta = DemandaMedidaPonta;
       if (ValorDemandaForaPonta && !ValorDemandaPonta) ValorDemandaPonta = ValorDemandaForaPonta;
@@ -2014,6 +2020,14 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
     // Override CIP from table
     if (cipFromTable) CIP = cipFromTable;
 
+    // Fallback Demanda Medida (Ponta / Fora Ponta) from Page 2 "ESTRUTURA DO CONSUMO" table
+    if (!DemandaMedidaPonta && tableExtraction?.demandaMedidaPonta) {
+      DemandaMedidaPonta = tableExtraction.demandaMedidaPonta;
+    }
+    if (!DemandaMedidaForaPonta && tableExtraction?.demandaMedidaForaPonta) {
+      DemandaMedidaForaPonta = tableExtraction.demandaMedidaForaPonta;
+    }
+
     // Use table GDI values if found, otherwise keep text-based fallback
     if (tbl_oUC_Qtd) EnergiaAtvInjetadaGDIoUC_Qtd = tbl_oUC_Qtd;
     if (tbl_oUC_Valor) EnergiaAtvInjetadaGDIoUC_Valor = tbl_oUC_Valor;
@@ -2145,6 +2159,45 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
     }
   }
 
+  // ===== DEMANDA MEDIDA PONTA FALLBACK (Page 2: ESTRUTURA DO CONSUMO / 13 MESES) =====
+  // In Energisa VERDE invoices, "Itens da Fatura" only bills Fora Ponta demand, while Page 2 has KW Ponta Medido.
+  if (!DemandaMedidaPonta && isSplitTariff) {
+    // Pattern 1: In "ESTRUTURA DO CONSUMO" MEDIDO column, pdf-parse outputs:
+    //   lines[i] = ConsumoForaPonta (KWH FPonta MEDIDO)
+    //   lines[i+1] = DemandaMedidaPonta (KW Ponta MEDIDO)
+    //   lines[i+2] = ConsumoPonta or ConsumoPonta+ConsumoPonta (KWH Ponta MEDIDO/FATURADO)
+    if (ConsumoForaPonta && ConsumoPonta) {
+      for (let i = 0; i < lines.length - 2; i++) {
+        if (
+          lines[i] === ConsumoForaPonta &&
+          /^\d[\d.]*,\d{2}$/.test(lines[i + 1]) &&
+          lines[i + 2].startsWith(ConsumoPonta)
+        ) {
+          if (parseBR(lines[i + 1]) > 0) {
+            DemandaMedidaPonta = lines[i + 1];
+            break;
+          }
+        }
+      }
+    }
+    // Pattern 2: In "CONSUMO DOS ÚLTIMOS 13 MESES", the current month's Consumo Faturado Ponta
+    // is concatenated with Demanda Medida Ponta (e.g., "33.514,74589,68") right after the 13 month labels.
+    if (!DemandaMedidaPonta && ConsumoPonta) {
+      const esc = ConsumoPonta.replace(/\./g, '\\.');
+      const re = new RegExp('^' + esc + '(\\d{1,3}(?:\\.\\d{3})*,\\d{2})$');
+      for (let i = 12; i < lines.length; i++) {
+        const m = lines[i].match(re);
+        if (m && m[1] !== ConsumoPonta) {
+          const hasMonthHeader = lines.slice(Math.max(0, i - 15), i).some(l => /^(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)\/\d{2}$/i.test(l));
+          if (hasMonthHeader && parseBR(m[1]) > 0) {
+            DemandaMedidaPonta = m[1];
+            break;
+          }
+        }
+      }
+    }
+  }
+
   // ===== CONSUMO TOTAL: recompute from individual consumptions after table processing =====
   // For split tariffs (AZUL/VERDE/BRANCA), ConsumoTotal is the sum of all periods.
   // Table extraction may have set ConsumoPonta/ForaPonta/Intermediaria with correct values.
@@ -2191,26 +2244,10 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
     }
   }
 
-  // "Demanda Todos os Períodos (kW)" only applies to ELEKTRO + VERDE
-  // For ELEKTRO VERDE there is no Ponta/Fora Ponta — only "Todos os Períodos"
-  const _isVerdeForFilter = /VERDE/i.test(ModalidadeTarifaria);
-  if (Concessionaria === 'ELEKTRO' && _isVerdeForFilter) {
-    // Clear Ponta/ForaPonta — they don't exist for this tariff
-    DemandaContratadaPonta = EMPTY;
-    DemandaContratadaForaPonta = EMPTY;
-  } else {
-    // For all other concessionárias/modalidades, "Todos os Períodos" doesn't apply
-    DemandaTodosOsPeriodos = EMPTY;
-  }
-
-  // ===== ENEXA relation: UC Nova <-> UC Antiga (ELEKTRO) =====
-  // If the invoice UC is a NEW UC, fill "UC Antiga (ENEXA)";
-  // if it is an OLD UC, fill "UC Nova (ENEXA)". Empty when the UC is not in the relation.
-  const UCAntiga = getUCAntigaEnexa(cleanUC);
-  const UCNova = getUCNovaEnexa(cleanUC);
+  const mappedUc = mapUcIfAntiga(cleanUC);
 
   return {
-    UC: cleanUC, UCAntiga, UCNova, Cidade, Endereco, Tipo, Mercado, Concessionaria,
+    UC: mappedUc.uc, UCAntiga: mappedUc.ucAntiga, Cidade, Endereco, Tipo, Mercado, Concessionaria,
     MesReferencia, AnoLeitura, Vencimento, NotaFiscal,
     ModalidadeTarifaria, Subgrupo,
     ConsumoPonta, ConsumoIntermediaria, ConsumoForaPonta, ConsumoTotal, ConsumoGrupoB_kWh, ConsumoGrupoB_Valor,
@@ -2229,6 +2266,9 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
     EnergiaAtvInjetadaGDIoUC_Qtd, EnergiaAtvInjetadaGDIoUC_Valor,
     EnergiaAtvInjetadaGDImUC_Qtd, EnergiaAtvInjetadaGDImUC_Valor,
     SaldoAcumuladoGD,
+    DIC: tableExtraction?.dic || EMPTY,
+    FIC: tableExtraction?.fic || EMPTY,
+    DMIC: tableExtraction?.dmic || EMPTY,
     ValorTotal,
   };
 }
@@ -2377,8 +2417,7 @@ function findTributoValue(lines: string[], flat: string, labelPattern: RegExp): 
 
 export const FIELD_LABELS: Record<keyof EnergisaInvoiceData, string> = {
   UC: 'UC (Unidade Consumidora)',
-  UCAntiga: 'UC Antiga (ENEXA)',
-  UCNova: 'UC Nova (ENEXA)',
+  UCAntiga: 'UC Antiga',
   Cidade: 'Cidade',
   Endereco: 'ENDEREÇO',
   Tipo: 'Tipo',
@@ -2430,11 +2469,14 @@ export const FIELD_LABELS: Record<keyof EnergisaInvoiceData, string> = {
   EnergiaAtvInjetadaGDImUC_Qtd: 'Energia Atv Injetada GDI mUC (kWh)',
   EnergiaAtvInjetadaGDImUC_Valor: 'Energia Atv Injetada GDI mUC (R$)',
   SaldoAcumuladoGD: 'Saldo Acumulado GD (kWh)',
+  DIC: 'DIC - Apurado (h)',
+  FIC: 'FIC - Apurado',
+  DMIC: 'DMIC - Apurado (h)',
   ValorTotal: 'Valor Total (R$)',
 };
 
 export const FIELD_CATEGORIES: { category: string; fields: (keyof EnergisaInvoiceData)[] }[] = [
-  { category: 'Identificação', fields: ['UC', 'UCAntiga', 'UCNova', 'Cidade', 'Endereco', 'Tipo', 'Mercado', 'Concessionaria'] },
+  { category: 'Identificação', fields: ['UC', 'UCAntiga', 'Cidade', 'Endereco', 'Tipo', 'Mercado', 'Concessionaria'] },
   { category: 'Datas e Documentos', fields: ['MesReferencia', 'AnoLeitura', 'Vencimento', 'NotaFiscal'] },
   { category: 'Tarifa', fields: ['ModalidadeTarifaria', 'Subgrupo'] },
   { category: 'Consumo (kWh)', fields: ['ConsumoPonta', 'ConsumoIntermediaria', 'ConsumoForaPonta', 'ConsumoTotal', 'ConsumoGrupoB_kWh'] },
@@ -2452,5 +2494,6 @@ export const FIELD_CATEGORIES: { category: string; fields: (keyof EnergisaInvoic
   { category: 'Energia Injetada GDI oUC', fields: ['EnergiaAtvInjetadaGDIoUC_Qtd', 'EnergiaAtvInjetadaGDIoUC_Valor'] },
   { category: 'Energia Injetada GDI mUC', fields: ['EnergiaAtvInjetadaGDImUC_Qtd', 'EnergiaAtvInjetadaGDImUC_Valor'] },
   { category: 'Geração Distribuída', fields: ['SaldoAcumuladoGD'] },
+  { category: 'Indicadores de Continuidade', fields: ['DIC', 'FIC', 'DMIC'] },
   { category: 'Total', fields: ['ValorTotal'] },
 ];

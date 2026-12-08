@@ -5,7 +5,7 @@ import { ExtractionError, extractInvoiceFromBuffer } from '@/lib/pdf-extraction'
 async function loadCJS<T>(path: string): Promise<T> {
   const mod = await import('node:module');
   const nodeRequire = (mod as any).createRequire(import.meta.url);
-  return new Function('req', 'cwd', 'return req(cwd + \"' + path + '\")')(nodeRequire, process.cwd());
+  return new Function('req', 'cwd', 'const p = req.resolve(cwd + "' + path + '"); delete req.cache[p]; return req(p);')(nodeRequire, process.cwd());
 }
 
 export async function POST(request: NextRequest) {
