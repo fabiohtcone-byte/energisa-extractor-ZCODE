@@ -159,7 +159,7 @@ export const FIELD_CATEGORIES: { category: string; fields: (keyof EnergisaInvoic
   { category: 'Tributos e Encargos (R$)', fields: ['PIS', 'COFINS', 'ICMS', 'GDI', 'CIP'] },
   { category: 'Energia Injetada GDI oUC', fields: ['EnergiaAtvInjetadaGDIoUC_Qtd', 'EnergiaAtvInjetadaGDIoUC_Valor'] },
   { category: 'Energia Injetada GDI mUC', fields: ['EnergiaAtvInjetadaGDImUC_Qtd', 'EnergiaAtvInjetadaGDImUC_Valor'] },
-  { category: 'Geração Distribuída', fields: ['SaldoAcumuladoGD'] },
+  { category: 'Saldo Acumulado GD', fields: ['SaldoAcumuladoGD'] },
   { category: 'Indicadores de Continuidade', fields: ['DIC', 'FIC', 'DMIC'] },
   { category: 'Total', fields: ['ValorTotal'] },
 ];

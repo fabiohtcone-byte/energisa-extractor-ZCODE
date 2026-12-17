@@ -2076,7 +2076,7 @@ var FIELD_CATEGORIES = [
   { category: "Tributos e Encargos (R$)", fields: ["PIS", "COFINS", "ICMS", "GDI", "CIP"] },
   { category: "Energia Injetada GDI oUC", fields: ["EnergiaAtvInjetadaGDIoUC_Qtd", "EnergiaAtvInjetadaGDIoUC_Valor"] },
   { category: "Energia Injetada GDI mUC", fields: ["EnergiaAtvInjetadaGDImUC_Qtd", "EnergiaAtvInjetadaGDImUC_Valor"] },
-  { category: "Gera\xE7\xE3o Distribu\xEDda", fields: ["SaldoAcumuladoGD"] },
+  { category: "Saldo Acumulado GD", fields: ["SaldoAcumuladoGD"] },
   { category: "Indicadores de Continuidade", fields: ["DIC", "FIC", "DMIC"] },
   { category: "Total", fields: ["ValorTotal"] }
 ];
