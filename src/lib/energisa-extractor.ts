@@ -1822,6 +1822,13 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
 
   // ===== SALDO ACUMULADO GD =====
   const SaldoAcumuladoGD = (() => {
+    // GD_I (ENERGISA MS, Lei 14.300/22): "Saldo Ac: 56(P) 507.309(FP) A expirar em 09/2026: 0(P) 0(FP)"
+    // → use the Fora Ponta balance (FP), which is the GD_I credit balance used for billing
+    const gd = flat.match(/Saldo\s*Ac\s*:?\s*(\d[\d.]*)\s*\(P\)\s*([\d.]+)\s*\(FP\)/i);
+    if (gd) return gd[2];
+    // GD_I variant with only the FP balance: "Saldo Ac: 507.309(FP)"
+    const gdFpOnly = flat.match(/Saldo\s*Ac\s*:?\s*([\d.]+)\s*\(FP\)/i);
+    if (gdFpOnly) return gdFpOnly[1];
     const m = flat.match(/Saldo\s*Acumulado\s*:\s*([\d.]+,\d{2})/i);
     if (m) return m[1];
     // Fallback: integer format like "14.100"

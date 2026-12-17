@@ -1480,6 +1480,10 @@ function extractEnergisaData(rawText, tableExtraction) {
     mUC_Valor: EnergiaAtvInjetadaGDImUC_Valor
   } = extractGDI(lines, flat);
   const SaldoAcumuladoGD = (() => {
+    const gd = flat.match(/Saldo\s*Ac\s*:?\s*(\d[\d.]*)\s*\(P\)\s*([\d.]+)\s*\(FP\)/i);
+    if (gd) return gd[2];
+    const gdFpOnly = flat.match(/Saldo\s*Ac\s*:?\s*([\d.]+)\s*\(FP\)/i);
+    if (gdFpOnly) return gdFpOnly[1];
     const m = flat.match(/Saldo\s*Acumulado\s*:\s*([\d.]+,\d{2})/i);
     if (m) return m[1];
     const m2 = flat.match(/Saldo\s*Acumulado\s*:\s*(\d[\d.]*)/i);
