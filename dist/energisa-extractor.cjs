@@ -120,6 +120,11 @@ function mapUcIfAntiga(uc) {
   }
   return { uc: uc || "", ucAntiga: "", mapped: false };
 }
+function findUcAntigaByNova(ucNova) {
+  const key = normalizeUcDigits(ucNova);
+  if (!key) return "";
+  return NOVA_TO_ANTIGA.get(key)?.ucAntiga ?? "";
+}
 
 // src/lib/energisa-extractor.ts
 var EMPTY = "";
@@ -1806,10 +1811,18 @@ function extractEnergisaData(rawText, tableExtraction) {
       if (vp + vf > 0) ConsumoGrupoB_Valor = formatBR(vp + vf);
     }
   }
+  const _isVerdeForFilter = /VERDE/i.test(ModalidadeTarifaria);
+  if (Concessionaria === "ELEKTRO" && _isVerdeForFilter) {
+    DemandaContratadaPonta = EMPTY;
+    DemandaContratadaForaPonta = EMPTY;
+  } else {
+    DemandaTodosOsPeriodos = EMPTY;
+  }
   const mappedUc = mapUcIfAntiga(cleanUC);
+  const UCAntiga = mappedUc.ucAntiga || findUcAntigaByNova(cleanUC);
   return {
     UC: mappedUc.uc,
-    UCAntiga: mappedUc.ucAntiga,
+    UCAntiga,
     Cidade,
     Endereco,
     Tipo,

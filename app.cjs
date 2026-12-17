@@ -70,6 +70,11 @@ const pdfParse = require('pdf-parse');
 const { extractEnergisaData } = require('./dist/energisa-extractor.cjs');
 let extractTableFromPDF = null;
 try { const m = require('./dist/energisa-table-extractor.cjs'); extractTableFromPDF = m.extractTableFromPDF; } catch(e) {}
+let extractUcValorFromPDF = null;
+try { const um = require('./dist/uc-valor-extractor.cjs'); extractUcValorFromPDF = um.extractUcValorFromPDF; } catch(e) {}
+let mapUcIfAntigaFn = null;
+try { const mp = require('./dist/uc-mapping.cjs'); mapUcIfAntigaFn = mp.mapUcIfAntiga; } catch(e) {}
+const mapUcSafe = (u) => (mapUcIfAntigaFn ? mapUcIfAntigaFn(u) : { uc: u || '', ucAntiga: '', mapped: false });
 const { execFile } = require('child_process');
 // Table extraction — in-process (fast), with child-process fallback
 async function extractTableFast(buffer) {
@@ -341,6 +346,79 @@ const srv = http.createServer(async (req, res) => {
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Monitoramento Usinas');
       const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
       res.writeHead(200, { 'Content-Type': MIME['.xlsx'], 'Content-Disposition': 'attachment; filename="faturas_energisa.xlsx"' }); res.end(buf); return;
+    }
+    if (p === '/api/extract-uc-valor' && req.method === 'POST') {
+      const t0 = Date.now();
+      log('[uc-valor] request started');
+      const body = await readBody(req);
+      let fileBuffer = null; let fileName = 'upload.pdf';
+      const contentType = req.headers['content-type'] || '';
+      if (contentType.includes('multipart/form-data')) {
+        const bm = contentType.match(/boundary=([\w\-\.]+)/);
+        if (!bm) return json(res, { error: 'Nenhum arquivo enviado.' }, 400);
+        const parts = parseMultipart(body, bm[1]);
+        const fp = parts.find(x => x.name === 'file' && x.body.length > 0);
+        if (!fp) return json(res, { error: 'Nenhum arquivo enviado.' }, 400);
+        fileBuffer = fp.body; fileName = fp.filename || fileName;
+      } else { fileBuffer = body; fileName = req.headers['x-filename'] || fileName; }
+      try {
+        const result = extractUcValorFromPDF ? await extractUcValorFromPDF(fileBuffer) : { items: [] };
+        if (!result || !result.items || result.items.length === 0) {
+          // Fallback: regular single-invoice PDF (Energisa or Elektro)
+          try {
+            const pd = await pdfParse(fileBuffer);
+            let td = null;
+            try { td = await extractTableFast(fileBuffer); } catch(e) { td = null; }
+            const single = extractEnergisaData(pd.text, td);
+            if (single.UC || single.ValorTotal) {
+              return json(res, {
+                success: true, fileName, docType: 'FATURA_INDIVIDUAL',
+                concessionaria: single.Concessionaria || 'ENERGISA',
+                items: [{ uc: single.UC || '', ucAntiga: single.UCAntiga || '', valor: single.ValorTotal || '', ref: single.MesReferencia || '', localidade: single.Cidade || '', agrupamento: '', page: 1 }],
+                summary: { totalCount: 1, totalValor: single.ValorTotal || '', documentTotal: single.ValorTotal || '', pageCount: pd.numpages, processingTimeMs: Date.now() - t0 },
+              });
+            }
+          } catch(e) { log('[uc-valor] fallback error: ' + (e.message || '').substring(0, 120)); }
+          return json(res, { error: 'Nenhuma UC e Valor a Pagar encontrados neste PDF.' }, 422);
+        }
+        const mappedItems = result.items.map(item => { const m = mapUcSafe(item.uc); return Object.assign({}, item, { uc: m.uc, ucAntiga: m.ucAntiga }); });
+        return json(res, {
+          success: true, fileName, docType: result.docType, concessionaria: result.concessionaria,
+          items: mappedItems,
+          summary: { totalCount: mappedItems.length, totalValor: result.totalValor, documentTotal: result.documentTotal, pageCount: result.pageCount, processingTimeMs: Date.now() - t0 },
+        });
+      } catch (e) {
+        log('[uc-valor] error: ' + (e.message || '').substring(0, 200));
+        return json(res, { error: 'Erro ao extrair UC e Valor a Pagar do PDF.' }, 500);
+      }
+    }
+    if (p === '/api/export-uc-valor-excel' && req.method === 'POST') {
+      const body = await readBody(req); let parsed;
+      try { parsed = JSON.parse(body.toString()); } catch { return json(res, {error:'bad json'}, 400); }
+      const items = parsed.items; const stripPunctuation = parsed.stripPunctuation;
+      if (!items || !Array.isArray(items) || !items.length) return json(res, { error: 'Nenhum item para exportar.' }, 400);
+      const XLSX = require('xlsx');
+      const headers = ['Arquivo PDF','Concessionária','Número da UC','UC Antiga','Valor a Pagar (R$)','Referência','Localidade','Agrupamento'];
+      const rows = items.map(it => [it.fileName || '', it.concessionaria || '', stripPunctuation ? (it.uc || '').replace(/[.\-\/\s]/g, '') : (it.uc || ''), it.ucAntiga || '', it.valor || '', it.ref || '', it.localidade || '', it.agrupamento || '']);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!cols'] = [{wch:34},{wch:16},{wch:22},{wch:18},{wch:20},{wch:14},{wch:24},{wch:26}];
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'UC e Valor a Pagar');
+      const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+      res.writeHead(200, { 'Content-Type': MIME['.xlsx'], 'Content-Disposition': 'attachment; filename="uc_valor_a_pagar.xlsx"' }); res.end(buf); return;
+    }
+    if (p === '/api/export-comparacao-excel' && req.method === 'POST') {
+      const body = await readBody(req); let parsed;
+      try { parsed = JSON.parse(body.toString()); } catch { return json(res, {error:'bad json'}, 400); }
+      const rows = parsed.rows;
+      if (!rows || !Array.isArray(rows) || !rows.length) return json(res, { error: 'Nenhum dado para exportar.' }, 400);
+      const XLSX = require('xlsx');
+      const headers = ['Status','Número da UC','UC Antiga','Localidade','Concessionária','Valor Faturas (R$)','Valor Resumo (R$)','Diferença (R$)','Qtd. Faturas','Qtd. Resumo'];
+      const dataRows = rows.map(r => [r.statusLabel || '', r.uc || '', r.ucAntiga || '', r.localidade || '', r.concessionaria || '', r.valorFaturas || '', r.valorResumo || '', r.diferenca || '', r.qtdFaturas ?? 0, r.qtdResumo ?? 0]);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
+      ws['!cols'] = [{wch:18},{wch:22},{wch:18},{wch:24},{wch:16},{wch:20},{wch:20},{wch:18},{wch:14},{wch:14}];
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Comparação UC e Valores');
+      const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+      res.writeHead(200, { 'Content-Type': MIME['.xlsx'], 'Content-Disposition': 'attachment; filename="comparacao_uc_valores.xlsx"' }); res.end(buf); return;
     }
     if (p.startsWith('/_next/')) return sendCachedFile(res, path.join(BUILD, p.replace('/_next', '')));
     if (p === '/' || p === '/index.html') return sendCachedFile(res, path.join(BUILD, 'server', 'app', 'index.html'), true);

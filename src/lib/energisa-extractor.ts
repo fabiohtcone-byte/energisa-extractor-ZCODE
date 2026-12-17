@@ -1,4 +1,4 @@
-import { mapUcIfAntiga } from './uc-mapping';
+import { mapUcIfAntiga, findUcAntigaByNova } from './uc-mapping';
 
 export interface TableItem {
   label: string;
@@ -2251,10 +2251,22 @@ export function extractEnergisaData(rawText: string, tableExtraction?: TableExtr
     }
   }
 
+  // "Demanda Todos os Períodos (kW)" only applies to ELEKTRO + VERDE
+  // For ELEKTRO VERDE there is no Ponta/Fora Ponta — only "Todos os Períodos"
+  const _isVerdeForFilter = /VERDE/i.test(ModalidadeTarifaria);
+  if (Concessionaria === 'ELEKTRO' && _isVerdeForFilter) {
+    DemandaContratadaPonta = EMPTY;
+    DemandaContratadaForaPonta = EMPTY;
+  } else {
+    DemandaTodosOsPeriodos = EMPTY;
+  }
+
   const mappedUc = mapUcIfAntiga(cleanUC);
+  // UCAntiga: old-UC invoice -> mappedUc.ucAntiga; NEW-UC invoice -> look up via ENEXA relation
+  const UCAntiga = mappedUc.ucAntiga || findUcAntigaByNova(cleanUC);
 
   return {
-    UC: mappedUc.uc, UCAntiga: mappedUc.ucAntiga, Cidade, Endereco, Tipo, Mercado, Concessionaria,
+    UC: mappedUc.uc, UCAntiga, Cidade, Endereco, Tipo, Mercado, Concessionaria,
     MesReferencia, AnoLeitura, Vencimento, NotaFiscal,
     ModalidadeTarifaria, Subgrupo,
     ConsumoPonta, ConsumoIntermediaria, ConsumoForaPonta, ConsumoTotal, ConsumoGrupoB_kWh, ConsumoGrupoB_Valor,
